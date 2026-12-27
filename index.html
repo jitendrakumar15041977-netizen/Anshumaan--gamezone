@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anshumaan Gamezone</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090f20;color:#f5f7ff;font-family:Arial,sans-serif}
+header{text-align:center;padding:28px 16px;background:linear-gradient(120deg,#171b46,#61248b)}
+header h1{font-size:clamp(28px,6vw,44px);margin:0}header p{color:#e0dcff}
+main{width:min(1000px,94%);margin:22px auto}.intro,.game{background:#151e34;border:1px solid #304064;border-radius:16px;padding:18px;margin:14px 0}
+h2{margin:0 0 10px}.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+button{border:0;border-radius:10px;padding:10px 14px;background:#8056ed;color:white;font-weight:bold;cursor:pointer;margin:4px}
+button:disabled{opacity:.5}.muted{color:#b8c5e2}.status{min-height:24px;color:#c6d8ff;font-weight:bold}
+canvas{display:block;width:100%;max-width:440px;background:#0a1327;border:1px solid #405477;border-radius:12px;margin:10px auto}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:250px;margin:12px auto}
+.tile{height:65px;font-size:23px;background:#26395d}.tile.empty{background:#0b1428}
+footer{text-align:center;color:#9eabc8;padding:25px;font-size:13px}
+</style></head>
+<body>
+<header><h1>🎮 Anshumaan Gamezone</h1><p>Play • Have Fun • Challenge Your Friends</p></header>
+<main>
+<section class="intro"><h2>Welcome Gamers! 👾</h2><p class="muted">Aapki apni mini-game duniya. Neeche diye gaye games isi page par khele ja sakte hain. Mobile aur computer dono par try karein.</p></section>
+<div class="games">
+<section class="game"><h2>🏎️ Car Racing</h2><p class="muted">Left/right karke road ke blocks se bachein. Score badhayein!</p><canvas id="race" width="420" height="240"></canvas><div style="text-align:center"><button id="left">⬅ Left</button><button id="startRace">Start / Restart</button><button id="right">Right ➡</button></div><div class="status" id="raceStatus">Start dabayein.</div></section>
+<section class="game"><h2>🧱 Block Builder</h2><p class="muted">Grid par tap karke blocks lagayein. Dobara tap karne par block hat jayega.</p><div class="tiles" id="buildGrid"></div><div class="status" id="buildStatus">Apni chhoti duniya banayein!</div><button id="clearBuild">Clear World</button></section>
+<section class="game"><h2>✨ Shooting Gallery</h2><p class="muted">Yeh ek safe arcade target game hai: chamakte circles par tap karke points banayein.</p><canvas id="targets" width="420" height="220"></canvas><div style="text-align:center"><button id="targetStart">Start Targets</button></div><div class="status" id="targetStatus">Score: 0</div></section>
+<section class="game"><h2>⚽ Football Challenge</h2><p class="muted">Goal ke liye ek direction chunein. Keeper ki direction random hogi.</p><div style="text-align:center;font-size:62px;padding:8px">🥅</div><div style="text-align:center"><button data-kick="Left">Left</button><button data-kick="Center">Center</button><button data-kick="Right">Right</button></div><div class="status" id="footballStatus">Goals: 0 | Saves: 0</div></section>
+<section class="game"><h2>🏏 Cricket Tap</h2><p class="muted">Ball aate hi HIT dabayein. Timing achhi hui to runs milenge.</p><div style="text-align:center;font-size:54px;padding:8px">🏏 🏐</div><div style="text-align:center"><button id="bowl">Bowl</button><button id="hit">HIT!</button></div><div class="status" id="cricketStatus">Runs: 0 | Wickets: 0</div></section>
+<section class="game"><h2>🧩 Number Puzzle</h2><p class="muted">1 se 8 tak numbers ko sahi order mein lagayein. Khali jagah ke paas wale tile par tap karein.</p><div class="tiles" id="puzzle"></div><div class="status" id="puzzleStatus">Moves: 0</div><button id="shuffle">Shuffle Puzzle</button></section>
+</div></main><footer>© 2026 Anshumaan Gamezone • Made for fun</footer>
+<script>
+// Car racing: abstract obstacle-dodging arcade game.
+const rc=document.getElementById('race'),rx=rc.getContext('2d');let lane=1,obs=[],score=0,running=false,raf=0;
+function drawRace(){rx.clearRect(0,0,420,240);rx.fillStyle='#172746';rx.fillRect(80,0,260,240);rx.strokeStyle='#d6e2ff';rx.setLineDash([16,14]);rx.beginPath();rx.moveTo(166,0);rx.lineTo(166,240);rx.moveTo(254,0);rx.lineTo(254,240);rx.stroke();rx.setLineDash([]);obs.forEach(o=>{rx.fillStyle='#f59e0b';rx.fillRect(95+o.lane*88,o.y,46,28)});rx.fillStyle='#46d7ff';rx.fillRect(95+lane*88,190,46,34)}
+function raceLoop(){if(!running)return;obs.forEach(o=>o.y+=3);if(Math.random()<.025)obs.push({lane:Math.floor(Math.random()*3),y:-30});obs=obs.filter(o=>o.y<250);if(obs.some(o=>o.lane===lane&&o.y>165&&o.y<225)){running=false;document.getElementById('raceStatus').textContent='Game over! Score: '+score;drawRace();return}score++;document.getElementById('raceStatus').textContent='Score: '+score;drawRace();raf=requestAnimationFrame(raceLoop)}
+function moveLane(d){lane=Math.max(0,Math.min(2,lane+d));drawRace()}document.getElementById('left').onclick=()=>moveLane(-1);document.getElementById('right').onclick=()=>moveLane(1);
+document.getElementById('startRace').onclick=()=>{cancelAnimationFrame(raf);lane=1;obs=[];score=0;running=true;raceLoop()};drawRace();
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')moveLane(-1);if(e.key==='ArrowRight')moveLane(1)});
+// Block builder
+const bg=document.getElementById('buildGrid');for(let i=0;i<9;i++){let b=document.createElement('button');b.className='tile';b.textContent='·';b.onclick=()=>{b.textContent=b.textContent==='🧱'?'·':'🧱'};bg.appendChild(b)}document.getElementById('clearBuild').onclick=()=>[...bg.children].forEach(b=>b.textContent='·');
+// Target gallery, circles only; no weapons or realistic combat.
+const tc=document.getElementById('targets'),tx=tc.getContext('2d');let target=null,tScore=0,timer=null;
+function newTarget(){target={x:35+Math.random()*350,y:30+Math.random()*160,r:17};tx.clearRect(0,0,420,220);tx.fillStyle='#f8d34f';tx.beginPath();tx.arc(target.x,target.y,target.r,0,Math.PI*2);tx.fill();tx.fillStyle='#ff8a70';tx.beginPath();tx.arc(target.x,target.y,7,0,Math.PI*2);tx.fill()}
+tc.onclick=e=>{if(!target)return;let r=tc.getBoundingClientRect(),x=(e.clientX-r.left)*420/r.width,y=(e.clientY-r.top)*220/r.height;if(Math.hypot(x-target.x,y-target.y)<target.r+8){tScore++;document.getElementById('targetStatus').textContent='Score: '+tScore;newTarget()}};
+document.getElementById('targetStart').onclick=()=>{clearInterval(timer);tScore=0;document.getElementById('targetStatus').textContent='Score: 0';newTarget();timer=setInterval(()=>{if(target)newTarget()},1500)};
+// Football
+let goals=0,saves=0;document.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{let shot=b.dataset.kick,keeper=['Left','Center','Right'][Math.floor(Math.random()*3)];if(shot===keeper){saves++;document.getElementById('footballStatus').textContent='Saved! Goals: '+goals+' | Saves: '+saves}else{goals++;document.getElementById('footballStatus').textContent='GOAL! 🎉 Goals: '+goals+' | Saves: '+saves}});
+// Cricket timing
+let ready=false,ballTimer=null,runs=0,wickets=0;document.getElementById('bowl').onclick=()=>{clearTimeout(ballTimer);ready=false;document.getElementById('cricketStatus').textContent='Ball aa rahi hai...';ballTimer=setTimeout(()=>{ready=true;document.getElementById('cricketStatus').textContent='Ab HIT dabayein!'},900+Math.random()*1300)};
+document.getElementById('hit').onclick=()=>{if(ready){runs+=Math.ceil(Math.random()*4)*2;ready=false}else{wickets++}document.getElementById('cricketStatus').textContent='Runs: '+runs+' | Wickets: '+wickets};
+// Sliding number puzzle
+const pg=document.getElementById('puzzle');let nums=[1,2,3,4,5,6,7,8,0],moves=0;
+function renderPuzzle(){pg.innerHTML='';nums.forEach((n,i)=>{let b=document.createElement('button');b.className='tile'+(n===0?' empty':'');b.textContent=n||'';b.onclick=()=>{let z=nums.indexOf(0);if([z-3,z+3,...(z%3?[z-1]:[]),...(z%3<2?[z+1]:[])].includes(i)){[nums[z],nums[i]]=[nums[i],nums[z]];moves++;renderPuzzle()}};pg.appendChild(b)});document.getElementById('puzzleStatus').textContent=(nums.every((n,i)=>n===((i+1)%9))?'Solved! 🎉 ':'Moves: '+moves)}
+document.getElementById('shuffle').onclick=()=>{nums=[1,2,3,4,5,6,7,8,0];for(let k=0;k<100;k++){let z=nums.indexOf(0),choices=[z-3,z+3,...(z%3?[z-1]:[]),...(z%3<2?[z+1]:[])].filter(i=>i>=0&&i<9);let j=choices[Math.floor(Math.random()*choices.length)];[nums[z],nums[j]]=[nums[j],nums[z]]}moves=0;renderPuzzle()};renderPuzzle();
+</script></body></html>
